@@ -18,8 +18,15 @@ Version 0.5
 - Fixed dispatching of MPI test subsessions when ``pytest`` is run with
   ``-q``. (`#54`_)
 
+- Fixed reporting of tests that use subtests: the reports of the subtests of
+  an MPI test are now collected in the MPI subprocesses and reported in the
+  main ``pytest`` session for each rank test. A rank test that contains
+  failed subtests is reported as failed itself, as pytest does for tests
+  without MPI isolation (pytest >= 9.0). (`#53`_)
+
 .. _#25: https://github.com/dlr-sp/pytest-isolate-mpi/issues/25
 .. _#54: https://github.com/dlr-sp/pytest-isolate-mpi/issues/54
+.. _#53: https://github.com/dlr-sp/pytest-isolate-mpi/issues/53
 
 Version 0.4.1
 -------------

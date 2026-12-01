@@ -1,4 +1,8 @@
+import importlib.util
+
 import pytest
+
+HAS_BUILTIN_SUBTESTS = importlib.util.find_spec("_pytest.subtests") is not None
 
 
 @pytest.mark.parametrize(
@@ -49,6 +53,23 @@ import pytest
         pytest.param(
             "test_mpi_parametrization_without_fixture", {"passed": 5}, [], id="test_mpi_parametrization_without_fixture"
         ),
+        pytest.param(
+            "test_failing_subtests",
+            {"passed": 0, "failed": 6},
+            [
+                r"SUBFAILED.* test_failing_subtests.py::test_mpi_failing_subtests\[2-rank0\]",
+                r"FAILED .*test_mpi_failing_subtests\[2-rank0\] - contain.*",
+                r"SUBFAILED.* test_failing_subtests.py::test_mpi_failing_subtests\[2-rank1\]",
+                r"FAILED .*test_mpi_failing_subtests\[2-rank1\] - contain.*",
+                r"SUBFAILED.* test_failing_subtests.py::test_non_mpi_failing_subtests",
+                r"FAILED .*test_non_mpi_failing_subtests - contain.*",
+            ],
+            marks=pytest.mark.skipif(
+                not HAS_BUILTIN_SUBTESTS,
+                reason="the reported outcomes expect the subtests plugin built into pytest >= 9",
+            ),
+            id="test_failing_subtests",
+        ),
     ],
 )
 def test_outcomes(pytester, test, outcomes, lines):
@@ -78,6 +99,21 @@ def test_outcomes(pytester, test, outcomes, lines):
         pytest.param("test_session_scoped_fixtures", {"passed": 8, "failed": 16}, [], id="test_cache"),
         pytest.param(
             "test_mpi_parametrization_without_fixture", {"failed": 2}, [], id="test_mpi_parametrization_without_fixture"
+        ),
+        pytest.param(
+            "test_failing_subtests",
+            {"passed": 0, "failed": 4},
+            [
+                r"SUBFAILED.* test_failing_subtests.py::test_mpi_failing_subtests\[2\]",
+                r"FAILED .*test_mpi_failing_subtests\[2\] - contain.*",
+                r"SUBFAILED.* test_failing_subtests.py::test_non_mpi_failing_subtests",
+                r"FAILED .*test_non_mpi_failing_subtests - contain.*",
+            ],
+            marks=pytest.mark.skipif(
+                not HAS_BUILTIN_SUBTESTS,
+                reason="the reported outcomes expect the subtests plugin built into pytest >= 9",
+            ),
+            id="test_failing_subtests",
         ),
     ],
 )

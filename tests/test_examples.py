@@ -8,14 +8,14 @@ import pytest
         pytest.param(
             "test_fail",
             {"failed": 2},
-            [r"FAILED .*test_fail\[2-rank0\].*", r"FAILED .*test_fail\[2-rank1\].*"],
+            [r"FAILED .*test_fail\[ranks2-rank0\].*", r"FAILED .*test_fail\[ranks2-rank1\].*"],
             id="test_fail",
         ),
         pytest.param("test_xfail", {"xfailed": 2}, [], id="test_xfail"),
         pytest.param(
             "test_one_failing_rank",
             {"passed": 1, "failed": 1},
-            [r"FAILED .*test_one_failing_rank\[2-rank0\].*"],
+            [r"FAILED .*test_one_failing_rank\[ranks2-rank0\].*"],
             id="test_one_failing_rank",
         ),
         pytest.param("test_one_aborting_rank", {"passed": 1, "failed": 1}, [], id="test_one_aborting_rank"),
@@ -24,9 +24,9 @@ import pytest
             "test_timeout",
             {"failed": 2},
             [
-                r"Timeout occurred for test_timeout.py::test_timeout\[2-rank0\]: exceeded run time limit of 5s\.",
-                r"_+ test_timeout\[2-rank1\] _+",
-                r"Timeout occurred for test_timeout.py::test_timeout\[2-rank1\]: exceeded run time limit of 5s\.",
+                r"Timeout occurred for test_timeout.py::test_timeout\[ranks2-rank0\]: exceeded run time limit of 5s\.",
+                r"_+ test_timeout\[ranks2-rank1\] _+",
+                r"Timeout occurred for test_timeout.py::test_timeout\[ranks2-rank1\]: exceeded run time limit of 5s\.",
             ],
             id="test_timeout",
         ),
@@ -34,7 +34,7 @@ import pytest
             "test_mpi_deadlock",
             {"failed": 1, "passed": 1},
             [
-                r"Timeout occurred for test_mpi_deadlock.py::test_mpi_deadlock\[2-rank0\]: "
+                r"Timeout occurred for test_mpi_deadlock.py::test_mpi_deadlock\[ranks2-rank0\]: "
                 r"exceeded run time limit of 10s\."
             ],
             id="test_mpi_deadlock",
@@ -63,12 +63,12 @@ def test_outcomes(pytester, test, outcomes, lines):
     ["test", "outcomes", "lines"],
     [
         pytest.param("test_basic", {"passed": 1}, [], id="test_basic"),
-        pytest.param("test_fail", {"failed": 1}, [r"FAILED .*test_fail\[2\].*"], id="test_fail"),
+        pytest.param("test_fail", {"failed": 1}, [r"FAILED .*test_fail\[ranks2\].*"], id="test_fail"),
         pytest.param("test_xfail", {"xfailed": 1}, [], id="test_xfail"),
         pytest.param(
             "test_one_failing_rank",
             {"passed": 0, "failed": 1},
-            [r"FAILED .*test_one_failing_rank\[2\].*"],
+            [r"FAILED .*test_one_failing_rank\[ranks2\].*"],
             id="test_one_failing_rank",
         ),
         pytest.param("test_autouse_fixtures", {"passed": 1, "failed": 2}, [], id="test_autouse_fixtures"),

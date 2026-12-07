@@ -18,8 +18,13 @@ Version 0.5
 - Fixed dispatching of MPI test subsessions when ``pytest`` is run with
   ``-q``. (`#54`_)
 
+- The node IDs of MPI tests now use a ``ranks<N>`` prefix to make the
+  number of MPI processes self-explanatory, e.g. from ``test_mpi[2-rank0]``
+  to ``test_mpi[ranks2-rank0]``. (`#57`_)
+
 .. _#25: https://github.com/dlr-sp/pytest-isolate-mpi/issues/25
 .. _#54: https://github.com/dlr-sp/pytest-isolate-mpi/issues/54
+.. _#57: https://github.com/dlr-sp/pytest-isolate-mpi/issues/57
 
 Version 0.4.1
 -------------
@@ -42,7 +47,7 @@ Version 0.4
 - Fixed running non-MPI tests inside an existing MPI environment when
   ``pytest-isolate-mpi`` is loaded. The nested MPI environment check is
   now only performed when MPI isolation is actually used. (`#42`_)
-  
+
 - Fixed VS Code test execution for MPI tests by preventing
   ``vscode_pytest`` from being forwarded to MPI subprocesses and by
   keeping report node IDs stable across MPI ranks. (`#39`_)

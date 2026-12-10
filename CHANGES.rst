@@ -15,6 +15,12 @@ Version 0.5
   node IDs of MPI test reports, e.g., from ``test_mpi[2][rank=0]`` to
   ``test_mpi[2-rank0]``. (`#25`_)
 
+- Fixed reporting of tests that use subtests: the reports of the subtests of
+  an MPI test are now collected in the MPI subprocesses and reported in the
+  main ``pytest`` session for each rank test. A rank test that contains
+  failed subtests is reported as failed itself, as pytest does for tests
+  without MPI isolation (pytest >= 9.0). (`#53`_)
+
 - Fixed dispatching of MPI test subsessions when ``pytest`` is run with
   ``-q``. (`#54`_)
 
@@ -23,6 +29,7 @@ Version 0.5
   output from individual MPI ranks is surpressed. (`#59`)
 
 .. _#25: https://github.com/dlr-sp/pytest-isolate-mpi/issues/25
+.. _#53: https://github.com/dlr-sp/pytest-isolate-mpi/issues/53
 .. _#54: https://github.com/dlr-sp/pytest-isolate-mpi/issues/54
 .. _#59: https://github.com/dlr-sp/pytest-isolate-mpi/issues/59
 

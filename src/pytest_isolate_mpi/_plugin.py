@@ -114,6 +114,7 @@ class MPIPlugin:
     _session: Session | None = None
     _cache_tempdir: TemporaryDirectory | None = None
     _subsession_reports: dict = {}
+    _collected_reports: list | None = None
 
     def pytest_configure(self, config):
         """
@@ -229,14 +230,16 @@ class MPIPlugin:
 
     @pytest.hookimpl(tryfirst=True)
     def pytest_runtest_protocol(self, item: pytest.Item, nextitem: pytest.Item | None):
-        isolated = False
         if self._is_forked_mpi_environment:
-            reports = self._mpi_runtestprococol_inner(item)
-        elif not self._no_mpi_isolation and item.get_closest_marker("mpi"):
-            reports = self._mpi_runtestprotocol(item)
-            isolated = True
-        else:
+            # In the MPI subsessions the reports are logged directly while they
+            # are produced, and are shipped to the main session from there.
+            self._mpi_runtestprococol_inner(item)
+            return True
+
+        if self._no_mpi_isolation or not item.get_closest_marker("mpi"):
             return None
+
+        reports = self._mpi_runtestprotocol(item)
 
         ihook = item.ihook
         ihook.pytest_runtest_logstart(nodeid=item.nodeid, location=item.location)
@@ -244,7 +247,7 @@ class MPIPlugin:
         for rep in reports:
             ihook.pytest_runtest_logreport(report=rep)
 
-        if isolated and not self._mpi_sibling_follows(item, nextitem):
+        if not self._mpi_sibling_follows(item, nextitem):
             # The test ran in subprocesses; tear down here what the
             # next item does not share.
             setupstate = item.session._setupstate  # pylint: disable=protected-access
@@ -262,18 +265,38 @@ class MPIPlugin:
             pytest.fail("MPI tests require that mpi4py be installed")
 
         comm = MPI.COMM_WORLD
-        reports = runner.runtestprotocol(item, log=False)
-        for report in reports:
-            setattr(report, "rank", comm.rank)
-        if not os.path.isdir(os.environ["PYTEST_MPI_REPORTS_PATH"]):
-            raise RuntimeError(
-                "Could not find temporary directory. If you are using SLURM running on multiple compute nodes, this is "
-                "likely because each node has its own local `/tmp`. Try setting `$TMPDIR` to a single directory "
-                "outside the compute nodes."
-            )
-        with open(os.path.join(os.environ["PYTEST_MPI_REPORTS_PATH"], f"{comm.rank}"), mode="wb") as f:
-            pickle.dump(reports, f)
-        return reports
+        # Log the reports in the subsession such that every report that pytest
+        # produces for the item is collected, in particular the reports of
+        # subtests, which ``runtestprotocol`` does not return. Logging the
+        # reports also lets pytest turn the report of a test that contains
+        # failed subtests into a failed one; this happens while the reports are
+        # logged and thus has to precede the pickling below (see issue #53).
+        self._collected_reports = []
+        try:
+            runner.runtestprotocol(item, log=True)
+            for report in self._collected_reports:
+                setattr(report, "rank", comm.rank)
+            if not os.path.isdir(os.environ["PYTEST_MPI_REPORTS_PATH"]):
+                raise RuntimeError(
+                    "Could not find temporary directory. If you are using SLURM running on multiple "
+                    "compute nodes, this is likely because each node has its own local `/tmp`. Try setting "
+                    "`$TMPDIR` to a single directory outside the compute nodes."
+                )
+            with open(os.path.join(os.environ["PYTEST_MPI_REPORTS_PATH"], f"{comm.rank}"), mode="wb") as f:
+                pickle.dump(self._collected_reports, f)
+        finally:
+            # Stop collecting: reports logged later, e.g., upon the teardown of
+            # a preceding test in the subsession, are not reports of this test.
+            self._collected_reports = None
+
+    @pytest.hookimpl
+    def pytest_runtest_logreport(self, report):
+        # Collect the reports logged in an MPI subsession, so that they can be
+        # shipped to and re-logged in the main session. Only reports that are
+        # logged while the list is set, i.e., during the run-test protocol of
+        # the executed test, are collected.
+        if self._collected_reports is not None:
+            self._collected_reports.append(report)
 
     def _mpi_runtestprotocol(self, item):
         # double check whether MPI environment variables are residing in the forked env
@@ -306,7 +329,7 @@ class MPIPlugin:
             self._subsession_reports[group_key] = subsession_reports
         reports = subsession_reports.reports_by_rank.pop(mpi_rank, None)
 
-        if reports is None:
+        if not reports:
             # This rank did not write a report, e.g., because the MPI job was
             # terminated upon a timeout or the rank exited prematurely.
             reports = [self._synthesized_mpi_failure(item, subsession_reports)]

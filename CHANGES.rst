@@ -18,8 +18,13 @@ Version 0.5
 - Fixed dispatching of MPI test subsessions when ``pytest`` is run with
   ``-q``. (`#54`_)
 
+- Fixed terminal output formatting when ``pytest`` is run with ``-s``.
+  MPI subsession headers now start on a new line and redundant test result
+  output from individual MPI ranks is surpressed. (`#59`)
+
 .. _#25: https://github.com/dlr-sp/pytest-isolate-mpi/issues/25
 .. _#54: https://github.com/dlr-sp/pytest-isolate-mpi/issues/54
+.. _#59: https://github.com/dlr-sp/pytest-isolate-mpi/issues/59
 
 Version 0.4.1
 -------------

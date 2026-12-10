@@ -22,9 +22,14 @@ Version 0.5
   number of MPI processes self-explanatory, e.g. from ``test_mpi[2-rank0]``
   to ``test_mpi[ranks2-rank0]``. (`#57`_)
 
+- Fixed terminal output formatting when ``pytest`` is run with ``-s``.
+  MPI subsession headers now start on a new line and redundant test result
+  output from individual MPI ranks is surpressed. (`#59`_)
+
 .. _#25: https://github.com/dlr-sp/pytest-isolate-mpi/issues/25
 .. _#54: https://github.com/dlr-sp/pytest-isolate-mpi/issues/54
 .. _#57: https://github.com/dlr-sp/pytest-isolate-mpi/issues/57
+.. _#59: https://github.com/dlr-sp/pytest-isolate-mpi/issues/59
 
 Version 0.4.1
 -------------

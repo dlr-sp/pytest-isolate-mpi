@@ -204,6 +204,16 @@ class MPIPlugin:
 
     @pytest.hookimpl(trylast=True)
     def pytest_sessionstart(self, session):
+        # Disable redundant terminal reporting in MPI subsessions
+        # to prevent interleaved output from multiple ranks.
+        # Test results are reported by the main session.
+        if self._is_forked_mpi_environment and session.config.option.capture == "no":
+            pluginmanager = session.config.pluginmanager
+            reporter = pluginmanager.get_plugin("terminalreporter")
+
+            if reporter is not None:
+                pluginmanager.unregister(reporter)
+
         self._session = session
         self._subsession_reports = {}
         if "PYTEST_MPI_CACHE_PATH" not in os.environ:
@@ -348,6 +358,19 @@ class MPIPlugin:
             run_env["PYTEST_MPI_REPORTS_PATH"] = tmpdir
             if threads is not None:
                 run_env[OMP_NUM_THREADS_ENV] = str(threads)
+
+            # Complete the current output line before launching an MPI
+            # subsession with uncaptured output.
+            if self._session.config.option.capture == "no":
+                terminalreporter = self._session.config.pluginmanager.get_plugin("terminalreporter")
+                if terminalreporter is not None:
+                    terminalreporter.ensure_newline()
+
+                    # In quiet mode progress indicators may leave an open
+                    # line that ensure_newline() does not detect.
+                    if terminalreporter._tw.width_of_current_line > 0:
+                        terminalreporter.write_line("")
+                    terminalreporter.flush()
 
             try:
                 # FIXME: disable capturing if -s is passed to pytest

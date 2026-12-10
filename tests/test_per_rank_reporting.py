@@ -35,11 +35,11 @@ def test_rank_tests_are_collected(pytester):
 
     result.stdout.fnmatch_lines(
         [
-            "test_rank_tests_are_collected.py::test_mpi[[]2-rank0]",
-            "test_rank_tests_are_collected.py::test_mpi[[]2-rank1]",
-            "test_rank_tests_are_collected.py::test_mpi[[]3-rank0]",
-            "test_rank_tests_are_collected.py::test_mpi[[]3-rank1]",
-            "test_rank_tests_are_collected.py::test_mpi[[]3-rank2]",
+            "test_rank_tests_are_collected.py::test_mpi[[]ranks2-rank0]",
+            "test_rank_tests_are_collected.py::test_mpi[[]ranks2-rank1]",
+            "test_rank_tests_are_collected.py::test_mpi[[]ranks3-rank0]",
+            "test_rank_tests_are_collected.py::test_mpi[[]ranks3-rank1]",
+            "test_rank_tests_are_collected.py::test_mpi[[]ranks3-rank2]",
         ]
     )
 
@@ -118,10 +118,10 @@ def test_user_parametrization_keeps_rank_parametrization_adjacent(pytester):
 
     result.stdout.fnmatch_lines(
         [
-            "test_user_parametrization_keeps_rank_parametrization_adjacent.py::test_mpi[[]a-2-rank0]",
-            "test_user_parametrization_keeps_rank_parametrization_adjacent.py::test_mpi[[]a-2-rank1]",
-            "test_user_parametrization_keeps_rank_parametrization_adjacent.py::test_mpi[[]b-2-rank0]",
-            "test_user_parametrization_keeps_rank_parametrization_adjacent.py::test_mpi[[]b-2-rank1]",
+            "test_user_parametrization_keeps_rank_parametrization_adjacent.py::test_mpi[[]a-ranks2-rank0]",
+            "test_user_parametrization_keeps_rank_parametrization_adjacent.py::test_mpi[[]a-ranks2-rank1]",
+            "test_user_parametrization_keeps_rank_parametrization_adjacent.py::test_mpi[[]b-ranks2-rank0]",
+            "test_user_parametrization_keeps_rank_parametrization_adjacent.py::test_mpi[[]b-ranks2-rank1]",
         ]
     )
 
@@ -135,7 +135,7 @@ def test_subset_of_rank_tests_can_be_selected(pytester):
             assert comm.size == 2
     """)
 
-    result = pytester.runpytest("-v", "test_subset_of_rank_tests_can_be_selected.py::test_mpi[2-rank1]")
+    result = pytester.runpytest("-v", "test_subset_of_rank_tests_can_be_selected.py::test_mpi[ranks2-rank1]")
 
     result.assert_outcomes(passed=1)
 
@@ -154,8 +154,8 @@ def test_single_failing_rank_is_attributed_to_its_rank_test(pytester):
     result.assert_outcomes(passed=1, failed=1)
     result.stdout.fnmatch_lines(
         [
-            "PASSED test_single_failing_rank_is_attributed_to_its_rank_test.py::test_mpi[[]2-rank1]*",
-            "FAILED test_single_failing_rank_is_attributed_to_its_rank_test.py::test_mpi[[]2-rank0]*",
+            "PASSED test_single_failing_rank_is_attributed_to_its_rank_test.py::test_mpi[[]ranks2-rank1]*",
+            "FAILED test_single_failing_rank_is_attributed_to_its_rank_test.py::test_mpi[[]ranks2-rank0]*",
         ]
     )
 
@@ -176,9 +176,9 @@ def test_timeout_is_reported_for_every_rank(pytester):
     result.assert_outcomes(failed=2)
     result.stdout.fnmatch_lines(
         [
-            "Timeout occurred for test_timeout_is_reported_for_every_rank.py::test_sleepy[2-rank0]: "
+            "Timeout occurred for test_timeout_is_reported_for_every_rank.py::test_sleepy[ranks2-rank0]: "
             "exceeded run time limit of 1s.",
-            "Timeout occurred for test_timeout_is_reported_for_every_rank.py::test_sleepy[2-rank1]: "
+            "Timeout occurred for test_timeout_is_reported_for_every_rank.py::test_sleepy[ranks2-rank1]: "
             "exceeded run time limit of 1s.",
         ]
     )

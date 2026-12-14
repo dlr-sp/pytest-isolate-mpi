@@ -1,6 +1,11 @@
 Changelog
 =========
 
+Unreleased
+----------
+
+- No changes yet.
+
 Version 0.5
 -------------
 

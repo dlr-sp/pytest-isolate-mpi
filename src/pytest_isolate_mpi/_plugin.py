@@ -287,6 +287,9 @@ class MPIPlugin:
         finally:
             # Stop collecting: reports logged later, e.g., upon the teardown of
             # a preceding test in the subsession, are not reports of this test.
+            # The ``None`` value effectively disables the
+            # ``pytest_runtest_logreport`` hook which is called indiscriminately
+            # for each test report.
             self._collected_reports = None
 
     @pytest.hookimpl

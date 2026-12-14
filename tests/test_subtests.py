@@ -20,8 +20,8 @@ def test_failed_subtests_fail_the_rank_test(pytester):
     result.assert_outcomes(passed=0, failed=2)
     result.stdout.fnmatch_lines(
         [
-            "*::test_subtests[[]1-rank0] SUBFAILED*(i=1)*",
-            "*::test_subtests[[]1-rank0] FAILED*",
+            "*::test_subtests[[]ranks1-rank0] SUBFAILED*(i=1)*",
+            "*::test_subtests[[]ranks1-rank0] FAILED*",
             "*contains 1 failed subtest*",
         ]
     )
@@ -43,10 +43,10 @@ def test_passing_subtests_are_reported(pytester):
     result.assert_outcomes(passed=2)
     result.stdout.fnmatch_lines(
         [
-            "*::test_subtests[[]2-rank0] SUBPASSED*(i=1)*",
-            "*::test_subtests[[]2-rank0] PASSED*",
-            "*::test_subtests[[]2-rank1] SUBPASSED*(i=1)*",
-            "*::test_subtests[[]2-rank1] PASSED*",
+            "*::test_subtests[[]ranks2-rank0] SUBPASSED*(i=1)*",
+            "*::test_subtests[[]ranks2-rank0] PASSED*",
+            "*::test_subtests[[]ranks2-rank1] SUBPASSED*(i=1)*",
+            "*::test_subtests[[]ranks2-rank1] PASSED*",
         ]
     )
 
@@ -68,13 +68,13 @@ def test_failed_subtests_are_attributed_to_their_rank(pytester):
     result.assert_outcomes(passed=1, failed=2)
     result.stdout.fnmatch_lines(
         [
-            "*::test_subtests[[]2-rank0] PASSED*",
-            "*::test_subtests[[]2-rank1] SUBFAILED*(i=1)*",
-            "*::test_subtests[[]2-rank1] FAILED*",
+            "*::test_subtests[[]ranks2-rank0] PASSED*",
+            "*::test_subtests[[]ranks2-rank1] SUBFAILED*(i=1)*",
+            "*::test_subtests[[]ranks2-rank1] FAILED*",
         ]
     )
     # the passing rank test must not be escalated into a failed one
-    assert "test_failed_subtests_are_attributed_to_their_rank[2-rank0] FAILED" not in result.stdout.str()
+    assert "test_failed_subtests_are_attributed_to_their_rank[ranks2-rank0] FAILED" not in result.stdout.str()
 
 
 def test_xfailed_subtest_does_not_fail_the_rank_test(pytester):
@@ -92,8 +92,8 @@ def test_xfailed_subtest_does_not_fail_the_rank_test(pytester):
     result.assert_outcomes(passed=1, xfailed=1)
     result.stdout.fnmatch_lines(
         [
-            "*::test_subtests[[]1-rank0] SUBXFAIL*",
-            "*::test_subtests[[]1-rank0] PASSED*",
+            "*::test_subtests[[]ranks1-rank0] SUBXFAIL*",
+            "*::test_subtests[[]ranks1-rank0] PASSED*",
         ]
     )
 
@@ -115,7 +115,7 @@ def test_subtests_without_mpi_isolation(pytester):
     result.assert_outcomes(passed=0, failed=2)
     result.stdout.fnmatch_lines(
         [
-            "*::test_subtests[[]2] SUBFAILED*(i=1)*",
-            "*::test_subtests[[]2] FAILED*",
+            "*::test_subtests[[]ranks2] SUBFAILED*(i=1)*",
+            "*::test_subtests[[]ranks2] FAILED*",
         ]
     )

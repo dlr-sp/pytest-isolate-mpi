@@ -163,7 +163,7 @@ class MPIPlugin:
 
                 if self._no_mpi_isolation:
                     if "mpi_ranks" in metafunc.fixturenames:
-                        metafunc.parametrize("mpi_ranks", list_of_ranks)
+                        metafunc.parametrize("mpi_ranks", list_of_ranks, ids=[f"ranks{r}" for r in list_of_ranks])
                 elif "mpi_ranks" in metafunc.fixturenames and "mpi_rank" in metafunc.fixturenames:
                     # The rank parametrization depends on the number of ranks, so both
                     # parameters are parametrized jointly. This way each MPI process of
@@ -176,7 +176,7 @@ class MPIPlugin:
                     metafunc.parametrize(
                         "mpi_ranks,mpi_rank",
                         rank_combinations,
-                        ids=[f"{ranks}-rank{rank}" for ranks, rank in rank_combinations],
+                        ids=[f"ranks{ranks}-rank{rank}" for ranks, rank in rank_combinations],
                         indirect=["mpi_rank"],
                     )
                 else:

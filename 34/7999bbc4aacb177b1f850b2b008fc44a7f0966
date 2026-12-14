@@ -1,0 +1,14 @@
+CHANGES.rst
+  h_713f0bbaf827b6 4-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "347999bbc4aacb177b1f850b2b008fc44a7f0966",
+  "prompts": {},
+  "humans": {
+    "h_713f0bbaf827b6": {
+      "author": "Sebastian Gottfried <sebastian.gottfried@dlr.de>"
+    }
+  }
+}

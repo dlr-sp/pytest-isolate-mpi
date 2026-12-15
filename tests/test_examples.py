@@ -5,6 +5,13 @@ import pytest
 HAS_BUILTIN_SUBTESTS = importlib.util.find_spec("_pytest.subtests") is not None
 
 
+def _run_example(pytester, *extra_args):
+    # Use -vv so pytest does not truncate summary messages to the
+    # terminal width, which would make the expected output depend on
+    # the environment the tests are run in.
+    return pytester.runpytest("-vv", "-rA", *extra_args)
+
+
 @pytest.mark.parametrize(
     ["test", "outcomes", "lines"],
     [
@@ -74,7 +81,7 @@ HAS_BUILTIN_SUBTESTS = importlib.util.find_spec("_pytest.subtests") is not None
 )
 def test_outcomes(pytester, test, outcomes, lines):
     pytester.copy_example(f"{test}.py")
-    result = pytester.runpytest("-v", "-rA")
+    result = _run_example(pytester)
     result.assert_outcomes(**outcomes)
     if lines:
         result.stdout.re_match_lines(lines, consecutive=True)
@@ -119,7 +126,7 @@ def test_outcomes(pytester, test, outcomes, lines):
 )
 def test_outcomes_no_isolation(pytester, test, outcomes, lines):
     pytester.copy_example(f"{test}.py")
-    result = pytester.runpytest("-v", "-rA", "--no-mpi-isolation")
+    result = _run_example(pytester, "--no-mpi-isolation")
     result.assert_outcomes(**outcomes)
     if lines:
         result.stdout.re_match_lines(lines, consecutive=True)

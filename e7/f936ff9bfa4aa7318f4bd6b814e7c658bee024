@@ -1,0 +1,29 @@
+src/pytest_isolate_mpi/_plugin.py
+  s_4ff22afa9b7787::t_89f96806300344 447-449
+  s_4ff22afa9b7787::t_4c5abca2c2a0c7 438,443-446
+  s_4ff22afa9b7787::t_0dc0fc7462da96 439-442
+tests/test_per_rank_reporting.py
+  s_4ff22afa9b7787::t_42fc816cee2b81 129-136,140-144,155-156
+  s_4ff22afa9b7787::t_fd08e7c329ca89 145-146
+  s_4ff22afa9b7787::t_229208a161a520 137-139,147-154
+CHANGES.rst
+  s_4ff22afa9b7787::t_b6005b6d7a3da8 8,11-12
+  s_4ff22afa9b7787::t_66a770f398ab32 9-10
+  s_4ff22afa9b7787::t_7f862ec6d4ee84 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e7f936ff9bfa4aa7318f4bd6b814e7c658bee024",
+  "prompts": {},
+  "sessions": {
+    "s_4ff22afa9b7787": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d87157ad2ffe34docg1wJT5jpB",
+        "model": "deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Sebastian Gottfried <sebastian.gottfried@dlr.de>"
+    }
+  }
+}

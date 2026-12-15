@@ -1,0 +1,21 @@
+tests/test_examples.py
+  s_4ff22afa9b7787::t_a6882932f784b5 8-14
+  s_4ff22afa9b7787::t_6db3beefff1fa6 84
+  s_4ff22afa9b7787::t_e258e63cfca68f 129
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4cab5a6ba87f51b5d3b59c0c35ef882851de9fb8",
+  "prompts": {},
+  "sessions": {
+    "s_4ff22afa9b7787": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d87157ad2ffe34docg1wJT5jpB",
+        "model": "deepseek-v4.1-flash-1017"
+      },
+      "human_author": "Sebastian Gottfried <sebastian.gottfried@dlr.de>"
+    }
+  }
+}

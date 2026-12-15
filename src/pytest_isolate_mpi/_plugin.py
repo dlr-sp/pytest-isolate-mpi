@@ -435,10 +435,18 @@ class MPIPlugin:
     @staticmethod
     def _mpi_group_key(item):
         """Key identifying all rank tests of one MPI test run of a test function."""
-        params = dict(item.callspec.params) if hasattr(item, "callspec") else {}
-        params.pop("mpi_rank", None)
-        base_nodeid, _, _ = item.nodeid.partition("[")
-        return (base_nodeid, tuple(sorted(params.items(), key=lambda param: param[0])))
+        # The rank tests of one MPI run differ only in ``mpi_rank`` and
+        # thus in the ``-rank<N>`` suffix of their node ID. Use the node
+        # ID without that suffix as key: it is a hashable string that
+        # uniquely identifies the parametrization, unlike the parameter
+        # values, which may be unhashable (e.g. a list).
+        callspec = getattr(item, "callspec", None)
+        if callspec is None:
+            return item.nodeid
+        suffix = f"-rank{callspec.params['mpi_rank']}]"
+        if item.nodeid.endswith(suffix):
+            return item.nodeid[: -len(suffix)] + "]"
+        return item.nodeid
 
     def _mpi_sibling_follows(self, item, nextitem):
         """Whether the next item is another rank test of the same MPI test run."""

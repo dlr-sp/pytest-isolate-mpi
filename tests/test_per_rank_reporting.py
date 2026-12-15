@@ -126,6 +126,34 @@ def test_user_parametrization_keeps_rank_parametrization_adjacent(pytester):
     )
 
 
+def test_unhashable_parametrization_is_supported(pytester):
+    pytester.makepyfile("""
+        import pytest
+
+        @pytest.mark.parametrize("value", [[1, 2], [3, 4]])
+        @pytest.mark.mpi(ranks=2)
+        def test_mpi(comm, value):
+            assert comm.size == 2
+            name = f"value-{value[0]}-rank-{comm.rank}.log"
+            with open(name, mode="a") as f:
+                f.write("executed\\n")
+    """)
+
+    result = pytester.runpytest("-v")
+
+    result.assert_outcomes(passed=4)
+    # Each parametrization value must be executed in a single MPI job,
+    # i.e., the test body runs exactly once per value and rank.
+    logs = {path.name: path.read_text().splitlines() for path in pytester.path.glob("value-*.log")}
+    assert set(logs) == {
+        "value-1-rank-0.log",
+        "value-1-rank-1.log",
+        "value-3-rank-0.log",
+        "value-3-rank-1.log",
+    }
+    assert all(lines == ["executed"] for lines in logs.values())
+
+
 def test_subset_of_rank_tests_can_be_selected(pytester):
     pytester.makepyfile("""
         import pytest

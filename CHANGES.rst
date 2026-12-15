@@ -4,7 +4,12 @@ Changelog
 Unreleased
 ----------
 
-- No changes yet.
+- Fixed an ``INTERNALERROR`` when an MPI test is parametrized with
+  unhashable values, e.g. lists. The plugin now identifies the rank
+  tests of one MPI run by their node IDs instead of their parameter
+  values. (`#61`_)
+
+.. _#61: https://github.com/dlr-sp/pytest-isolate-mpi/issues/61
 
 Version 0.5
 -------------

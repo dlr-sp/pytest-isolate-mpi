@@ -1,8 +1,8 @@
 Changelog
 =========
 
-Unreleased
-----------
+Version 0.5.1
+-------------
 
 - Fixed an ``INTERNALERROR`` when an MPI test is parametrized with
   unhashable values, e.g. lists. The plugin now identifies the rank
